@@ -332,9 +332,9 @@
           </div>
 
           <form id="shoppingAddForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="shoppingItemName" type="text" placeholder="Nama barang (mis. Telur 1 kg)" class="input-field sm:col-span-5 px-3 py-2 text-xs sm:text-sm" required />
-            <input id="shoppingItemPrice" type="number" min="0" step="100" inputmode="numeric" placeholder="Harga Rp (opsional)" class="input-field sm:col-span-3 px-3 py-2 text-xs sm:text-sm tabular-nums" />
-            <select id="shoppingItemCat" class="input-field sm:col-span-3 px-2.5 py-2 text-xs sm:text-sm"></select>
+            <input id="shoppingItemName" type="text" placeholder="Nama barang (mis. Telur 1 kg)" class="bg-white border border-polaris-borderStrong rounded-lg focus:outline-none focus:ring-2 focus:ring-polaris-ink/15 focus:border-polaris-ink sm:col-span-5 px-3 py-2 text-xs sm:text-sm" required />
+            <input id="shoppingItemPrice" type="number" min="0" step="100" inputmode="numeric" placeholder="Harga Rp (opsional)" class="bg-white border border-polaris-borderStrong rounded-lg focus:outline-none focus:ring-2 focus:ring-polaris-ink/15 focus:border-polaris-ink sm:col-span-3 px-3 py-2 text-xs sm:text-sm tabular-nums" />
+            <select id="shoppingItemCat" class="bg-white border border-polaris-borderStrong rounded-lg focus:outline-none focus:ring-2 focus:ring-polaris-ink/15 focus:border-polaris-ink sm:col-span-3 px-2.5 py-2 text-xs sm:text-sm"></select>
             <button type="submit" class="btn-primary sm:col-span-1 px-3 py-2 text-xs sm:text-sm inline-flex items-center justify-center gap-1" title="Tambah barang">
               <i data-lucide="plus" class="w-4 h-4"></i>
               <span class="sm:hidden">Tambah</span>
@@ -1130,7 +1130,7 @@
             '</div>' +
             '<div class="relative w-28 sm:w-32 shrink-0">' +
               '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-polaris-muted">Rp</span>' +
-              '<input type="number" min="0" step="100" inputmode="numeric" data-shop-price="' + escapeHtml(it.id) + '" value="' + priceVal + '" placeholder="Isi harga" class="input-field w-full pl-8 pr-2 py-1.5 text-xs tabular-nums text-right" />' +
+              '<input type="number" min="0" step="100" inputmode="numeric" data-shop-price="' + escapeHtml(it.id) + '" value="' + priceVal + '" placeholder="Isi harga" class="bg-white border border-polaris-borderStrong rounded-lg focus:outline-none focus:ring-2 focus:ring-polaris-ink/15 focus:border-polaris-ink w-full pl-8 pr-2 py-1.5 text-xs tabular-nums text-right" />' +
             '</div>' +
             '<button type="button" data-shop-del="' + escapeHtml(it.id) + '" class="p-1.5 rounded-lg text-polaris-muted hover:text-polaris-red hover:bg-polaris-redSoft/60 shrink-0" aria-label="Hapus ' + escapeHtml(it.name) + '">' +
               '<i data-lucide="x" class="w-4 h-4"></i>' +
