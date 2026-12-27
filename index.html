@@ -111,7 +111,7 @@
       </button>
       <button type="button" data-view="settings" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition">
         <i data-lucide="settings" class="w-4 h-4"></i>
-        <span>Pengaturan &amp; Cloud</span>
+        <span>Pengaturan</span>
       </button>
     </nav>
 
@@ -119,9 +119,9 @@
       <div class="px-3 py-2.5 rounded-lg bg-white border border-polaris-border text-xs">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-polaris-green shrink-0"></span>
-          <span class="font-semibold text-polaris-ink">Mode Lokal</span>
+          <span class="font-semibold text-polaris-ink">Penyimpanan Perangkat</span>
         </div>
-        <p class="text-[11px] text-polaris-muted mt-1 leading-snug">Siap dihubungkan ke Firebase Spark di paket ZIP.</p>
+        <p class="text-[11px] text-polaris-muted mt-1 leading-snug">Data tersimpan aman langsung di perangkat ini.</p>
       </div>
     </div>
   </aside>
@@ -394,19 +394,17 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-lg bg-polaris-greenSoft text-polaris-green flex items-center justify-center">
-                <i data-lucide="cloud" class="w-5 h-5"></i>
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
               </div>
               <div>
-                <h2 class="text-sm font-semibold text-polaris-ink">Status Penyimpanan &amp; Firebase</h2>
-                <p class="text-xs text-polaris-muted">Proyek terpisah (paket Spark gratis) — aman dari aplikasi belanjamu</p>
+                <h2 class="text-sm font-semibold text-polaris-ink">Penyimpanan Data</h2>
+                <p class="text-xs text-polaris-muted">Privat &amp; tersimpan langsung di perangkat kamu</p>
               </div>
             </div>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-polaris-greenSoft text-polaris-green">Mode Lokal Aktif</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-polaris-greenSoft text-polaris-green">Mode Perangkat Aktif</span>
           </div>
           <p class="text-xs text-polaris-muted leading-relaxed">
-            Saat ini semua data tersimpan aman di browser ini (<code class="px-1 py-0.5 bg-[#f4f5f7] rounded">localStorage</code>).
-            Untuk mengaktifkan <strong>Login Google + Sinkronisasi Cloud Firestore</strong> dan pemasangan PWA di HP,
-            gunakan file paket <strong>gimeku-pwa-firebase.zip</strong> yang sudah saya siapkan, lalu isi file <code class="px-1 py-0.5 bg-[#f4f5f7] rounded">firebase-config.js</code> sesuai panduan <code class="px-1 py-0.5 bg-[#f4f5f7] rounded">README.md</code>.
+            Semua catatan transaksi, anggaran pokok, dan daftar belanja tersimpan aman di perangkat ini tanpa perlu akun atau login. Gunakan fitur <strong>Cadangkan JSON</strong> di bawah agar data tetap aman saat pindah HP atau membersihkan browser.
           </p>
         </section>
 
@@ -778,7 +776,7 @@
           overview: 'Ringkasan',
           transactions: 'Transaksi',
           essentials: 'Kebutuhan Pokok',
-          settings: 'Pengaturan & Cloud',
+          settings: 'Pengaturan',
         };
         document.getElementById('pageTitle').textContent = titles[state.view] || 'Gimeku';
 
