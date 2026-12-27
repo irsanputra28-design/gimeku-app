@@ -319,6 +319,51 @@
           </div>
         </div>
 
+        <!-- Daftar Belanja Harian (Checklist) -->
+        <section class="card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-polaris-ink">Daftar Belanja Harian</h3>
+              <p class="text-[11px] text-polaris-muted mt-0.5">Isi barang manual, centang saat dibeli, lalu isi harga untuk menghitung total otomatis.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs shrink-0">
+              <span class="px-2.5 py-1 rounded-full bg-polaris-greenSoft text-polaris-green font-semibold tabular-nums" id="shoppingCheckedSummary">0 tercentang</span>
+            </div>
+          </div>
+
+          <form id="shoppingAddForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="shoppingItemName" type="text" placeholder="Nama barang (mis. Telur 1 kg)" class="input-field sm:col-span-5 px-3 py-2 text-xs sm:text-sm" required />
+            <input id="shoppingItemPrice" type="number" min="0" step="100" inputmode="numeric" placeholder="Harga Rp (opsional)" class="input-field sm:col-span-3 px-3 py-2 text-xs sm:text-sm tabular-nums" />
+            <select id="shoppingItemCat" class="input-field sm:col-span-3 px-2.5 py-2 text-xs sm:text-sm"></select>
+            <button type="submit" class="btn-primary sm:col-span-1 px-3 py-2 text-xs sm:text-sm inline-flex items-center justify-center gap-1" title="Tambah barang">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span class="sm:hidden">Tambah</span>
+            </button>
+          </form>
+
+          <div id="shoppingList" class="divide-y divide-polaris-border rounded-xl border border-polaris-border bg-white overflow-hidden"></div>
+          <div id="shoppingEmpty" class="hidden py-6 text-center text-xs text-polaris-muted border border-dashed border-polaris-border rounded-xl">
+            Belum ada daftar belanja. Tambahkan barang kebutuhan harian di atas.
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div>
+              <span class="text-[11px] text-polaris-muted block">Total Barang Tercentang</span>
+              <span id="shoppingCheckedTotal" class="text-lg font-bold tabular-nums text-polaris-ink">Rp 0</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnShoppingClearChecked" type="button" class="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Hapus Tercentang</span>
+              </button>
+              <button id="btnShoppingCommit" type="button" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                <span>Catat ke Pengeluaran</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="card p-4">
             <span class="text-xs text-polaris-muted">Total Anggaran Pokok</span>
@@ -507,6 +552,7 @@
       const STORAGE_KEY = 'gimeku_transactions_v3';
       const BUDGET_KEY = 'gimeku_budgets_v3';
       const BANNER_KEY = 'gimeku_banner_dismissed_v3';
+      const SHOPPING_KEY = 'gimeku_shopping_v1';
 
       const CATEGORIES = {
         essentials: {
@@ -592,6 +638,7 @@
         view: 'overview', // overview | transactions | essentials | settings
         transactions: loadJSON(STORAGE_KEY, getDefaultSampleData()),
         budgets: loadJSON(BUDGET_KEY, Object.assign({}, DEFAULT_BUDGETS)),
+        shoppingList: loadJSON(SHOPPING_KEY, []),
         scope: 'all', // all | essentials | personal
         periodMode: 'monthly', // daily | weekly | monthly
         anchorDate: new Date(2026, 11, 27),
@@ -1031,6 +1078,65 @@
         remEl.textContent = formatRupiah(remain);
         remEl.className = 'mt-1 text-xl font-bold tabular-nums ' + (remain < 0 ? 'text-polaris-red' : 'text-polaris-green');
         document.getElementById('budgetList').innerHTML = rows.join('');
+        renderShoppingList();
+      }
+
+      function populateShoppingCategories() {
+        const sel = document.getElementById('shoppingItemCat');
+        if (!sel || sel.options.length > 0) return;
+        sel.innerHTML = CATEGORIES.essentials.expense
+          .map((c) => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>')
+          .join('');
+      }
+
+      function renderShoppingList() {
+        populateShoppingCategories();
+        const listEl = document.getElementById('shoppingList');
+        const emptyEl = document.getElementById('shoppingEmpty');
+        const sumEl = document.getElementById('shoppingCheckedSummary');
+        const totalEl = document.getElementById('shoppingCheckedTotal');
+        const btnClear = document.getElementById('btnShoppingClearChecked');
+        const btnCommit = document.getElementById('btnShoppingCommit');
+        if (!listEl || !emptyEl) return;
+
+        const items = Array.isArray(state.shoppingList) ? state.shoppingList : [];
+        const checkedItems = items.filter((it) => it.checked);
+        const checkedTotal = checkedItems.reduce((acc, it) => acc + (Math.round(Number(it.price) || 0)), 0);
+        const checkedWithPrice = checkedItems.filter((it) => (Math.round(Number(it.price) || 0)) > 0);
+
+        sumEl.textContent = checkedItems.length + ' tercentang';
+        totalEl.textContent = formatRupiah(checkedTotal);
+        btnClear.disabled = checkedItems.length === 0;
+        btnClear.classList.toggle('opacity-50', checkedItems.length === 0);
+        btnCommit.disabled = checkedWithPrice.length === 0;
+        btnCommit.classList.toggle('opacity-50', checkedWithPrice.length === 0);
+
+        if (items.length === 0) {
+          listEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+          listEl.innerHTML = '';
+          return;
+        }
+
+        listEl.classList.remove('hidden');
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = items.map((it) => {
+          const priceVal = Number(it.price) > 0 ? Math.round(Number(it.price)) : '';
+          return '<div class="flex items-center gap-2.5 px-3 py-2.5 ' + (it.checked ? 'bg-polaris-greenSoft/40' : 'bg-white') + '" data-shop-row="' + escapeHtml(it.id) + '">' +
+            '<input type="checkbox" data-shop-check="' + escapeHtml(it.id) + '"' + (it.checked ? ' checked' : '') + ' class="w-4 h-4 accent-[#008060] rounded shrink-0 cursor-pointer" aria-label="Tandai ' + escapeHtml(it.name) + '" />' +
+            '<div class="min-w-0 flex-1">' +
+              '<p class="text-xs sm:text-sm font-medium truncate ' + (it.checked ? 'line-through text-polaris-muted' : 'text-polaris-ink') + '">' + escapeHtml(it.name) + '</p>' +
+              '<p class="text-[10px] text-polaris-muted truncate">' + escapeHtml(it.category || 'Lainnya') + '</p>' +
+            '</div>' +
+            '<div class="relative w-28 sm:w-32 shrink-0">' +
+              '<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-polaris-muted">Rp</span>' +
+              '<input type="number" min="0" step="100" inputmode="numeric" data-shop-price="' + escapeHtml(it.id) + '" value="' + priceVal + '" placeholder="Isi harga" class="input-field w-full pl-8 pr-2 py-1.5 text-xs tabular-nums text-right" />' +
+            '</div>' +
+            '<button type="button" data-shop-del="' + escapeHtml(it.id) + '" class="p-1.5 rounded-lg text-polaris-muted hover:text-polaris-red hover:bg-polaris-redSoft/60 shrink-0" aria-label="Hapus ' + escapeHtml(it.name) + '">' +
+              '<i data-lucide="x" class="w-4 h-4"></i>' +
+            '</button>' +
+          '</div>';
+        }).join('');
       }
 
       // Modal Helpers
@@ -1120,7 +1226,7 @@
       }
 
       function exportJson() {
-        const payload = { app: 'Gimeku', exportedAt: new Date().toISOString(), transactions: state.transactions, budgets: state.budgets };
+        const payload = { app: 'Gimeku', exportedAt: new Date().toISOString(), transactions: state.transactions, budgets: state.budgets, shoppingList: state.shoppingList };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1189,6 +1295,132 @@
         showToast('Batas anggaran ' + cat + ' disimpan.');
       });
 
+      document.getElementById('shoppingAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInp = document.getElementById('shoppingItemName');
+        const priceInp = document.getElementById('shoppingItemPrice');
+        const catSel = document.getElementById('shoppingItemCat');
+        const name = (nameInp.value || '').trim();
+        if (!name) return;
+        const price = Math.max(0, Math.round(Number(priceInp.value) || 0));
+        const category = catSel.value || 'Lainnya';
+        if (!Array.isArray(state.shoppingList)) state.shoppingList = [];
+        state.shoppingList.unshift({
+          id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          price,
+          category,
+          checked: false,
+        });
+        saveJSON(SHOPPING_KEY, state.shoppingList);
+        nameInp.value = '';
+        priceInp.value = '';
+        nameInp.focus();
+        renderShoppingList();
+        if (window.lucide) lucide.createIcons();
+        showToast('Barang ditambahkan ke daftar belanja.');
+      });
+
+      document.getElementById('shoppingList').addEventListener('change', (e) => {
+        const chk = e.target.closest('input[data-shop-check]');
+        if (chk) {
+          const id = chk.dataset.shopCheck;
+          const item = (state.shoppingList || []).find((it) => it.id === id);
+          if (!item) return;
+          item.checked = chk.checked;
+          saveJSON(SHOPPING_KEY, state.shoppingList);
+          renderShoppingList();
+          if (window.lucide) lucide.createIcons();
+          if (item.checked && !(Number(item.price) > 0)) {
+            const nextPrice = document.querySelector('input[data-shop-price="' + id + '"]');
+            if (nextPrice) {
+              nextPrice.focus();
+              showToast('Silakan isi harga ' + item.name + '.');
+            }
+          }
+          return;
+        }
+        const pinp = e.target.closest('input[data-shop-price]');
+        if (pinp) {
+          const id = pinp.dataset.shopPrice;
+          const item = (state.shoppingList || []).find((it) => it.id === id);
+          if (!item) return;
+          item.price = Math.max(0, Math.round(Number(pinp.value) || 0));
+          saveJSON(SHOPPING_KEY, state.shoppingList);
+          renderShoppingList();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      document.getElementById('shoppingList').addEventListener('input', (e) => {
+        const pinp = e.target.closest('input[data-shop-price]');
+        if (!pinp) return;
+        const id = pinp.dataset.shopPrice;
+        const item = (state.shoppingList || []).find((it) => it.id === id);
+        if (!item) return;
+        item.price = Math.max(0, Math.round(Number(pinp.value) || 0));
+        saveJSON(SHOPPING_KEY, state.shoppingList);
+        const checkedItems = state.shoppingList.filter((it) => it.checked);
+        const checkedTotal = checkedItems.reduce((acc, it) => acc + (Math.round(Number(it.price) || 0)), 0);
+        const checkedWithPrice = checkedItems.filter((it) => (Math.round(Number(it.price) || 0)) > 0);
+        document.getElementById('shoppingCheckedTotal').textContent = formatRupiah(checkedTotal);
+        const btnCommit = document.getElementById('btnShoppingCommit');
+        btnCommit.disabled = checkedWithPrice.length === 0;
+        btnCommit.classList.toggle('opacity-50', checkedWithPrice.length === 0);
+      });
+
+      document.getElementById('shoppingList').addEventListener('click', (e) => {
+        const del = e.target.closest('button[data-shop-del]');
+        if (!del) return;
+        const id = del.dataset.shopDel;
+        state.shoppingList = (state.shoppingList || []).filter((it) => it.id !== id);
+        saveJSON(SHOPPING_KEY, state.shoppingList);
+        renderShoppingList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btnShoppingClearChecked').addEventListener('click', () => {
+        const count = (state.shoppingList || []).filter((it) => it.checked).length;
+        if (!count) return;
+        state.shoppingList = state.shoppingList.filter((it) => !it.checked);
+        saveJSON(SHOPPING_KEY, state.shoppingList);
+        renderShoppingList();
+        if (window.lucide) lucide.createIcons();
+        showToast(count + ' barang tercentang dihapus.');
+      });
+
+      document.getElementById('btnShoppingCommit').addEventListener('click', () => {
+        const ready = (state.shoppingList || []).filter((it) => it.checked && Math.round(Number(it.price) || 0) > 0);
+        if (!ready.length) {
+          showToast('Centang barang dan isi harganya dulu.');
+          return;
+        }
+        const today = toISODate(new Date());
+        const grouped = {};
+        ready.forEach((it) => {
+          const cat = it.category || 'Lainnya';
+          if (!grouped[cat]) grouped[cat] = { amount: 0, names: [] };
+          grouped[cat].amount += Math.round(Number(it.price) || 0);
+          grouped[cat].names.push(it.name);
+        });
+        Object.keys(grouped).forEach((cat, idx) => {
+          state.transactions.unshift({
+            id: 'tx_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+            type: 'expense',
+            account: 'essentials',
+            amount: grouped[cat].amount,
+            category: cat,
+            date: today,
+            note: 'Belanja: ' + grouped[cat].names.join(', '),
+          });
+        });
+        state.shoppingList = state.shoppingList.filter((it) => !(it.checked && Math.round(Number(it.price) || 0) > 0));
+        saveJSON(STORAGE_KEY, state.transactions);
+        saveJSON(SHOPPING_KEY, state.shoppingList);
+        renderAll();
+        showToast(ready.length + ' barang dicatat ke Pengeluaran Pokok.');
+      });
+
       document.getElementById('btnAddHeader').addEventListener('click', () => openTxModal(null));
       document.getElementById('btnAddEssentialQuick').addEventListener('click', () => openTxModal(null, 'essentials'));
       document.getElementById('btnCloseModal').addEventListener('click', closeTxModal);
@@ -1209,8 +1441,10 @@
             if (!Array.isArray(parsed.transactions)) throw new Error('Invalid format');
             state.transactions = parsed.transactions;
             if (parsed.budgets && typeof parsed.budgets === 'object') state.budgets = parsed.budgets;
+            if (Array.isArray(parsed.shoppingList)) state.shoppingList = parsed.shoppingList;
             saveJSON(STORAGE_KEY, state.transactions);
             saveJSON(BUDGET_KEY, state.budgets);
+            saveJSON(SHOPPING_KEY, state.shoppingList);
             renderAll();
             showToast('Data berhasil dipulihkan.');
           } catch (err) {
