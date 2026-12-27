@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gimeku-cache-v4';
+const CACHE_NAME = 'gimeku-cache-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './firebase-config.js'];
 
 self.addEventListener('install', (event) => {
